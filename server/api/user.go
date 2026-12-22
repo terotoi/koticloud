@@ -106,11 +106,7 @@ func UserLogin(auth *jwtauth.JWTAuth, cfg *core.Config, db *sql.DB) func(w http.
 			return
 		}
 
-		addr := r.Header.Get("X-Forwarded-For")
-		if addr == "" {
-			addr = r.RemoteAddr
-		}
-		log.Printf("User %s (%d) logged in from %s", user.Name, user.ID, addr)
+		log.Printf("User %s (%d) logged in from %s", user.Name, user.ID, r.RemoteAddr)
 		resp := LoginResponse{
 			Username:      user.Name,
 			AuthToken:     token,

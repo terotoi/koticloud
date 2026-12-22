@@ -38,6 +38,10 @@ type Config struct {
 
 	ThumbMethod string `json:"thumb_method"`
 
+	// TrustedProxies lists the IP addresses or CIDR blocks of reverse proxies
+	// whose forwarding headers are trusted.
+	TrustedProxies []string `json:"trusted_proxies"`
+
 	ExtCommands []ExtCommand `json:"ext_commands"`
 }
 

@@ -9,9 +9,10 @@ import (
 	"time"
 
 	"github.com/go-chi/chi"
-	"github.com/go-chi/chi/middleware"
+	chimiddleware "github.com/go-chi/chi/middleware"
 	"github.com/terotoi/koticloud/server/core"
 	"github.com/terotoi/koticloud/server/jobs"
+	"github.com/terotoi/koticloud/server/middleware"
 
 	_ "github.com/lib/pq" // For PostgreSQL driver
 )
@@ -55,6 +56,12 @@ func main() {
 	args := flag.Args()
 	cmd := args[0]
 
+	trustedProxies, err := middleware.ParseTrustedProxies(cfg.TrustedProxies)
+	if err != nil {
+		log.Printf("Invalid trusted_proxies configuration: %s", err)
+		return
+	}
+
 	db, err := connectDB(cfg.Database)
 	if err != nil {
 		log.Println(err)
@@ -70,11 +77,11 @@ func main() {
 
 	if cmd == "serve" {
 		r := chi.NewRouter()
-		r.Use(middleware.RequestID)
-		r.Use(middleware.RealIP)
-		r.Use(middleware.Logger)
-		r.Use(middleware.Recoverer)
-		r.Use(middleware.Timeout(60 * time.Second))
+		r.Use(chimiddleware.RequestID)
+		r.Use(middleware.TrustedProxyRealIP(trustedProxies))
+		r.Use(chimiddleware.Logger)
+		r.Use(chimiddleware.Recoverer)
+		r.Use(chimiddleware.Timeout(60 * time.Second))
 
 		np := jobs.RunNodeProc(cfg, db)
 
